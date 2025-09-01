@@ -13,10 +13,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import med.voll.api.medico.DadosAtualizacaoMedico;
+import med.voll.api.medico.DadosDetalhamentoMedico;
 import med.voll.api.medico.DadosListagemMedico;
 import med.voll.api.medico.DadosMedicos;
 import med.voll.api.medico.Medico;
@@ -32,22 +34,30 @@ public class MedicosController {
     
     @PostMapping
     @Transactional
-    public void cadastrar(@RequestBody @Valid DadosMedicos dadosMedicos) {
-        repository.save(new Medico(dadosMedicos));
+    public ResponseEntity cadastrar(@RequestBody @Valid DadosMedicos dadosMedicos, UriComponentsBuilder uriBuilder) {
+        var medico = new Medico(dadosMedicos);
+        repository.save(medico);
+
+        // Criando URI
+        var uri = uriBuilder.path("/medicos/{id}").buildAndExpand(medico.getId()).toUri();
+        return ResponseEntity.created(uri).body(new DadosDetalhamentoMedico(medico));
     }
 
 
     @GetMapping
-    public Page<DadosListagemMedico> listarMedico(@PageableDefault(size = 10, sort = {"nome"}) Pageable pagina) {
-        return repository.findAllByAtivoTrue(pagina).map(DadosListagemMedico:: new);
+    public ResponseEntity<Page<DadosListagemMedico>> listarMedico(@PageableDefault(size = 10, sort = {"nome"}) Pageable pagina) {
+        var page = repository.findAllByAtivoTrue(pagina).map(DadosListagemMedico:: new);
+        return ResponseEntity.ok(page);
     }
 
 
     @PutMapping
     @Transactional
-    public void atualizacaoMedico(@RequestBody @Valid DadosAtualizacaoMedico attMedico) {
+    public ResponseEntity atualizacaoMedico(@RequestBody @Valid DadosAtualizacaoMedico attMedico) {
         var medico = repository.getReferenceById(attMedico.id());
         medico.atualizarInformacoes(attMedico);
+
+        return ResponseEntity.ok(new DadosDetalhamentoMedico(medico));
     }
 
     @DeleteMapping("/{id}")
@@ -57,5 +67,11 @@ public class MedicosController {
         medico.excluir();
         
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity detalhar(@PathVariable Long id) {
+        var medico = repository.getReferenceById(id);
+        return ResponseEntity.ok(new DadosDetalhamentoMedico(medico));
     }
 }
