@@ -18,11 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import med.voll.api.pacientes.DadosAtualizacaoPaciente;
-import med.voll.api.pacientes.DadosListagemPaciente;
-import med.voll.api.pacientes.DadosPaciente;
-import med.voll.api.pacientes.Paciente;
-import med.voll.api.pacientes.PacientesRepository;
+import med.voll.api.domain.pacientes.*;
 
 @RestController
 @RequestMapping("/pacientes")
