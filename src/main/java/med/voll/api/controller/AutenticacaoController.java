@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import med.voll.api.domain.user.DadosAutenticacao;
+import med.voll.api.domain.user.Usuario;
+import med.voll.api.infra.security.DadosTokenJWT;
+import med.voll.api.infra.security.TokenService;
 
 @RestController
 @RequestMapping("/login")
@@ -20,12 +23,16 @@ public class AutenticacaoController {
     // Classe que dispara o processo de requisição
     @Autowired
     private AuthenticationManager manager;
+    
+    @Autowired
+    private TokenService tokenService;
 
     @PostMapping
     public ResponseEntity fazerLogin(@RequestBody @Valid DadosAutenticacao dados) {
         var token = new UsernamePasswordAuthenticationToken(dados.login(), dados.senha());
         var authentication = manager.authenticate(token);
+        var gerarToken = tokenService.gerarToken((Usuario) authentication.getPrincipal());
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(new DadosTokenJWT(gerarToken));
     }
 }
