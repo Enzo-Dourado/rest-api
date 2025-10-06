@@ -5,7 +5,6 @@ package med.voll.api.domain.user;
 import java.util.Collection;
 import java.util.List;
 
-import org.apache.catalina.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
